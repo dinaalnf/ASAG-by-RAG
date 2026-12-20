@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menilai Jawaban Singkat Otomatis dengan RAG | Dina Al Fatihah Nur Fauziah</title>
+<meta name="author" content="Dina Al Fatihah Nur Fauziah">
+<meta name="description" content="Review penelitian ASAG berbasis Retrieval-Augmented Generation pada dataset SciEntsBank. UAS Advanced NLP.">
+<link rel="icon" href="logo.png" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caladea:wght@700&family=Carlito:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <p><b>Dina Al Fatihah Nur Fauziah · 251012000067</b><span>Magister Teknik Informatika, Universitas Pamulang</span></p>
+  <nav aria-label="Menu utama"><a href="#home">Home</a><a href="#dataset">Dataset</a><a href="#pipeline">Pipeline</a><a href="#review">Hasil review</a><a href="#proyek">Proyek</a><a href="#demo">Demo</a></nav>
+</header>
+
+<main>
+<section id="home">
+  <div class="blok hero">
+    <div>
+      <p class="atas">UJIAN AKHIR SEMESTER · ADVANCED NLP</p>
+      <h1>Menilai Jawaban Singkat Otomatis dengan RAG</h1>
+      <p class="sub">Review penelitian ASAG berbasis Retrieval-Augmented Generation pada dataset SciEntsBank</p>
+      <p class="aksi"><a class="tombol" href="#review">Lihat hasil review</a><a class="tombol polos" href="#proyek">Lihat proyek E1–E6</a></p>
+    </div>
+    <div class="panel"><img src="logo.png" alt="Logo Universitas Pamulang">ASAG · RAG · SciEntsBank</div>
+  </div>
+  <div class="blok">
+    <h2>Latar belakang</h2>
+    <div class="kartu">
+      <p>Pertanyaan jawaban singkat mampu menangkap pemahaman siswa, tetapi menilainya memerlukan waktu dan keahlian. <i>Automatic Short Answer Grading</i> (ASAG) mengotomatiskan proses ini.</p>
+      <p><i>Large Language Model</i> (LLM) dapat membandingkan pertanyaan, jawaban rujukan, dan jawaban siswa. Namun, LLM tanpa konteks terbatas dalam pengetahuan domain dan keselarasan dengan penilai manusia.</p>
+      <p><i>Retrieval-Augmented Generation</i> (RAG) memberi LLM informasi yang relevan saat menilai, misalnya contoh jawaban yang sudah dinilai.</p>
+    </div>
+  </div>
+  <div class="blok">
+    <h2>Rumusan masalah</h2>
+    <div class="kartu"><ol>
+      <li>Bagaimana RAG dirancang dan diterapkan dalam penelitian ASAG pada rentang 2021–2026?</li>
+      <li>Apa hasil empiris yang dilaporkan, khususnya pada dataset SciEntsBank?</li>
+      <li>Apa keterbatasan dan celah penelitian yang masih terbuka?</li>
+      <li>Bagaimana rancangan dan hasil proyek RAG untuk ASAG pada SciEntsBank yang menjawab sebagian celah tersebut?</li>
+    </ol></div>
+  </div>
+  <div class="blok">
+    <h2>Kamus istilah</h2>
+    <div class="grid">
+      <div class="kartu"><h3>ASAG</h3>Penilaian otomatis jawaban singkat siswa.</div>
+      <div class="kartu"><h3>RAG</h3>LLM mengambil info relevan dulu sebelum menjawab.</div>
+      <div class="kartu"><h3>LLM</h3>Model bahasa besar (mis. Claude, GPT) yang memahami teks.</div>
+      <div class="kartu"><h3>Embedding</h3>Mengubah teks jadi deretan angka (vektor).</div>
+      <div class="kartu"><h3>Vector database</h3>Tempat menyimpan vektor agar mudah dicari.</div>
+      <div class="kartu"><h3>Cosine similarity</h3>Ukuran seberapa mirip makna dua teks.</div>
+      <div class="kartu"><h3>Zero-/few-shot</h3>Menilai tanpa contoh / dengan beberapa contoh di prompt.</div>
+      <div class="kartu"><h3>Macro-F1</h3>Rata-rata skor tiap kelas, adil untuk kelas kecil.</div>
+      <div class="kartu"><h3>Cohen's kappa</h3>Kesepakatan dengan penilai manusia, sudah dikoreksi faktor kebetulan.</div>
+    </div>
+  </div>
+  <div class="blok">
+    <h2>Apa itu ASAG dan RAG?</h2>
+    <div class="grid" style="--min:340px">
+      <div class="kartu"><p><span class="pil">ASAG</span></p><p>Komputer menilai jawaban singkat siswa (satu atau dua kalimat) lalu memberi label, misalnya benar atau salah.</p></div>
+      <div class="kartu"><p><span class="pil">RAG</span></p><p>LLM diberi “contekan” yang relevan saat menilai, seperti ujian buka buku.</p></div>
+    </div>
+    <ol class="alur" style="margin-top:16px"><li>Jawaban siswa</li><li class="pakai">LLM + RAG</li><li>Label: Correct, Contradictory, Incorrect</li></ol>
+  </div>
+</section>
+
+<section id="dataset" hidden>
+  <div class="blok">
+    <h1>Dataset SciEntsBank</h1>
+    <div class="lebar">
+      <div class="kartu"><h3>Label 5-way pada data latih (4.969 jawaban)</h3><div id="label5"></div></div>
+      <div>
+        <div class="kartu"><b class="angka">±10 ribu</b>jawaban</div>
+        <div class="kartu"><b class="angka">197</b>pertanyaan</div>
+        <div class="kartu"><b class="angka">15</b>domain sains</div>
+      </div>
+    </div>
+  </div>
+  <div class="blok">
+    <h2>Tiga set uji</h2>
+    <div class="grid">
+      <div class="kartu"><p><span class="pil">UA</span></p><h3>Unseen Answers</h3>Jawaban baru untuk soal yang sudah dikenal. 540 jawaban.</div>
+      <div class="kartu"><p><span class="pil">UQ</span></p><h3>Unseen Questions</h3>Soal baru di bidang yang sama. 733 jawaban.</div>
+      <div class="kartu"><p><span class="pil">UD</span></p><h3>Unseen Domains</h3>Bidang sains yang benar-benar baru. 4.562 jawaban.</div>
+    </div>
+  </div>
+  <div class="blok">
+    <h2>Skema label</h2>
+    <div class="geser"><table><thead><tr><th>Skema</th><th>Kategori</th><th>Keterangan</th></tr></thead><tbody>
+      <tr><th>5-way</th><td>Correct; Partially correct incomplete; Contradictory; Irrelevant; Non-domain</td><td>Correct berarti parafrasa jawaban rujukan</td></tr>
+      <tr><th>3-way</th><td>Correct; Contradictory; Incorrect</td><td>Partially correct, irrelevant, dan non-domain digabung menjadi incorrect</td></tr>
+      <tr><th>2-way</th><td>Correct; Incorrect</td><td>Semua label selain correct menjadi incorrect</td></tr>
+    </tbody></table></div>
+    <p class="kecil">Sumber: Dzikovska et al. (2013); Wang dan Ormerod (2024).</p>
+  </div>
+</section>
+
+<section id="pipeline" hidden>
+  <div class="blok">
+    <h1>Cara Kerja Pipeline RAG-ASAG</h1>
+    <h3>A. Persiapan (sekali saja)</h3>
+    <ol class="alur"><li>Data latih SciEntsBank</li><li>Susun soal, kunci, jawaban, label</li><li>Embedding: teks jadi angka</li><li>Vector database</li></ol>
+    <h3>B. Penilaian (tiap jawaban)</h3>
+    <ol class="alur"><li>Jawaban siswa baru</li><li>Embedding jawaban</li><li class="pakai">Retrieval: cari top-k contoh mirip</li><li class="pakai">Prompt: soal + kunci + contoh</li><li>LLM memberi label</li></ol>
+    <p class="tip"><b>Gampangnya:</b> jawaban diubah jadi angka (vektor), lalu dicari contoh jawaban lain yang maknanya paling dekat (cosine similarity).</p>
+  </div>
+  <div class="blok">
+    <h2>Tiga pola desain RAG</h2>
+    <div class="geser"><table><thead><tr><th>Pola</th><th>Yang diambil</th><th>Keunggulan</th><th>Keterbatasan</th></tr></thead><tbody>
+      <tr><th>1. Contoh berlabel (Wang &amp; Ormerod, 2024)</th><td>Jawaban siswa lain beserta labelnya</td><td>Tidak butuh rubrik; logika penilaian dipelajari lewat contoh</td><td>Butuh data berlabel per pertanyaan</td></tr>
+      <tr><th>2. Rujukan dan rubrik (Qiu et al., 2025)</th><td>Pertanyaan evaluasi dari rubrik dan jawaban rujukan</td><td>Nilai rinci dan umpan balik per butir</td><td>Memerlukan rubrik yang rapi</td></tr>
+      <tr><th>3. Pengetahuan domain (Chu et al., 2025)</th><td>Basis pengetahuan dan rasional skor pakar</td><td>Cocok untuk asesmen multidimensi</td><td>Biaya penyusunan basis pengetahuan tinggi</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section id="review" hidden>
+  <div class="blok">
+    <h1>Hasil: Lebih Akurat dari Metode Lama</h1>
+    <div class="lebar">
+      <div class="kartu"><h3>Macro-F1 SciEntsBank 3-way (%)</h3><div id="grafikReview"></div></div>
+      <div>
+        <div class="kartu gelap"><b class="angka">+29%</b>macro-F1 relatif pada Unseen Questions dibanding hasil terbaik sebelumnya</div>
+        <div class="kartu"><p><span class="pil">macro-F1</span></p><p>Rata-rata skor tiap kelas, jadi adil untuk kelas yang jumlahnya sedikit.</p></div>
+      </div>
+    </div>
+    <p class="kecil">Sumber: Wang dan Ormerod (2024). Angka pada halaman ini dikutip dari publikasi, bukan hasil eksperimen sendiri.</p>
+  </div>
+  <div class="blok">
+    <h2>Kapan RAG benar-benar bekerja?</h2>
+    <div class="lebar">
+      <div class="kartu"><h3>Macro-F1 (%) dengan dan tanpa contoh, Claude 3 Haiku</h3><div id="grafikContoh"></div></div>
+      <div>
+        <div class="kartu gelap"><p><span class="pil">zero-shot</span></p><p>Angka UQ dan UD di grafik pertama tanpa contoh retrieval, jadi unggulnya lebih karena LLM modern.</p></div>
+        <div class="kartu"><h3>Isi prompt itu penting</h3><p>Tambah soal + kunci jawaban: macro-F1 UQ naik dari 24,26 jadi 66,31.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="blok">
+    <h2>Tiga studi primer</h2>
+    <div class="geser"><table><thead><tr><th>Studi</th><th>Desain RAG</th><th>Data dan model</th><th>Temuan utama</th></tr></thead><tbody>
+      <tr><th>Wang &amp; Ormerod (2024)</th><td>Mengambil jawaban berlabel yang mirip sebagai contoh</td><td>SciEntsBank dan BEETLE; Claude 2, 3 Haiku, 3.5 Sonnet</td><td>Melampaui hasil terbaik sebelumnya pada SciEntsBank 3-way dan 2-way</td></tr>
+      <tr><th>Qiu et al. (2025), SteLLA</th><td>Rubrik dan jawaban rujukan diubah menjadi pertanyaan evaluasi</td><td>175 jawaban kuliah Biologi; GPT-4-Turbo</td><td>Kappa 0,6720 terhadap label manusia</td></tr>
+      <tr><th>Chu et al. (2025), GradeRAG</th><td>Basis pengetahuan domain dan rasional skor pakar</td><td>Dataset asesmen sains tiga dimensi</td><td>Akurasi lebih baik daripada LLM dasar</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="blok">
+    <h2>Celah penelitian dan kesimpulan</h2>
+    <div class="lebar">
+      <div class="grid" style="--min:240px">
+        <div class="kartu"><h3>Generalisasi</h3>Turun di soal dan domain baru</div>
+        <div class="kartu"><h3>Kebocoran data</h3>LLM mungkin pernah melihat datasetnya</div>
+        <div class="kartu"><h3>Evaluasi</h3>Protokol tiap studi berbeda-beda</div>
+        <div class="kartu"><h3>Keadilan</h3>Risiko bias pada bahasa nonstandar</div>
+        <div class="kartu"><h3>Biaya</h3>Model terbaik berbayar, evaluasi model terbuka masih terbatas</div>
+        <div class="kartu"><h3>Bahasa Indonesia</h3>Belum ditemukan penelitian ASAG-RAG</div>
+      </div>
+      <div class="kartu gelap"><h2>Kesimpulan</h2><ul>
+        <li>RAG di ASAG punya 3 pola: contoh berlabel, rubrik, dan pengetahuan domain.</li>
+        <li>Di SciEntsBank, macro-F1 mencapai 78,51 (Unseen Answers).</li>
+        <li>RAG paling terasa bila contoh berlabel tersedia.</li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="blok">
+    <h2>Daftar pustaka utama</h2>
+    <div class="kartu"><ul>
+      <li>Chu, Y., et al. (2025). Enhancing LLM-based short answer grading with retrieval-augmented generation. EDM 2025. <a href="https://arxiv.org/abs/2504.05276">arXiv:2504.05276</a></li>
+      <li>Dzikovska, M., et al. (2013). SemEval-2013 Task 7: The joint student response analysis and 8th recognizing textual entailment challenge.</li>
+      <li>Lewis, P., et al. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. NeurIPS 33.</li>
+      <li>Qiu, H., et al. (2025). SteLLA: A structured grading system using LLMs with RAG. <a href="https://arxiv.org/abs/2501.09092">arXiv:2501.09092</a></li>
+      <li>Reimers, N., &amp; Gurevych, I. (2019). Sentence-BERT. <a href="https://arxiv.org/abs/1908.10084">arXiv:1908.10084</a></li>
+      <li>Wang, Z., &amp; Ormerod, C. (2024). Generative language models with retrieval augmented generation for automated short answer scoring. <a href="https://arxiv.org/abs/2408.03811">arXiv:2408.03811</a></li>
+    </ul><p class="kecil">Daftar lengkap ada di laporan.</p></div>
+  </div>
+</section>
+
+<section id="proyek" hidden>
+  <div class="blok">
+    <h1>Proyek: Eksperimen E1–E6</h1>
+    <p>Proyek ini menjalankan matriks eksperimen pada laporan (Tabel 4.7) dengan model terbuka <b>Qwen2.5-3B-Instruct</b>. Semua contoh diambil dari data latih, dengan k = 5.</p>
+    <div class="geser"><table><thead><tr><th>Kode</th><th>Konfigurasi</th><th>Tujuan</th></tr></thead><tbody>
+      <tr><th>E1</th><td>Zero-shot: jawaban siswa saja</td><td>Batas bawah kemampuan LLM tanpa konteks</td></tr>
+      <tr><th>E2</th><td>Zero-shot: jawaban + pertanyaan + jawaban rujukan</td><td>Kontribusi informasi rujukan</td></tr>
+      <tr><th>E3</th><td>k contoh acak dari pertanyaan yang sama</td><td>Kontribusi contoh tanpa retrieval</td></tr>
+      <tr><th>E4</th><td>k contoh dari retrieval dengan encoder pralatih</td><td>RAG dasar</td></tr>
+      <tr><th>E5</th><td>k contoh dari retrieval dengan encoder di-fine-tune</td><td>Pengaruh kualitas retrieval</td></tr>
+      <tr><th>E6</th><td>UQ dan UD: k contoh dari pertanyaan paling mirip pada data latih</td><td>Retrieval lintas pertanyaan</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="blok">
+    <h2>Hasil</h2>
+    <div class="kartu"><h3>Macro-F1 3-way (%)</h3><div id="grafikProyek"></div></div>
+  </div>
+  <div class="blok"><div class="kartu gelap"><h2>Kesimpulan proyek</h2><ul>
+    <li>Informasi rujukan paling membantu LLM. Pertanyaan dan jawaban rujukan menaikkan macro-F1 pada UA dari 27,29 (E1) menjadi 38,25 (E2).</li>
+    <li>Contoh berlabel menaikkan macro-F1 pada UA menjadi 45,31 (contoh acak, E3) dan 45,38 (retrieval, E4).</li>
+    <li>Retrieval belum terbukti lebih baik daripada contoh acak. Selisih E4 dan E3 serta selisih E5 dan E4 masih melewati nol.</li>
+    <li>Contoh dari pertanyaan lain (E6) membantu pada UD, dari 40,84 menjadi 45,71. Pada UQ macro-F1 tidak naik (41,24 menjadi 40,36).</li>
+    <li>Pada UA, KNN tanpa LLM lebih baik daripada LLM dengan contoh yang sama: 61,57 berbanding 47,58 pada E5. Retrieval-nya berguna, tetapi LLM 3B belum memanfaatkannya dengan baik.</li>
+    <li>Kelas contradictory paling sulit. Pada E3 sampai E5, LLM hanya memilihnya untuk sekitar 1 sampai 2% jawaban.</li>
+  </ul></div></div>
+  <div class="blok">
+    <h2>Semua metrik</h2>
+    <p class="aksi" style="margin:0 0 14px"><label>Skema label <select id="skema"><option>3-way</option><option>2-way</option></select></label></p>
+    <div class="geser" id="tabelMetrik"></div>
+    <p class="kecil">E3 adalah rata-rata dari tiga pemilihan acak. E3 sampai E5 hanya untuk UA karena soal pada UQ dan UD tidak punya contoh berlabel. KNN memilih label terbanyak dari contoh yang diambil, tanpa LLM.</p>
+  </div>
+  <div class="blok">
+    <h2>Apakah selisihnya nyata?</h2>
+    <div class="geser" id="tabelBeda"></div>
+    <p class="kecil">Selisih macro-F1 3-way dalam poin. Selisih disebut nyata jika interval kepercayaan 95% (bootstrap) tidak melewati nol. Baris E3 memakai pemilihan acak pertama.</p>
+  </div>
+  <div class="blok">
+    <h2>F1 setiap kelas</h2>
+    <div class="geser" id="tabelKelas"></div>
+  </div>
+  <div class="blok">
+    <h2>Keterbatasan</h2>
+    <div class="kartu"><ul>
+      <li>Hanya satu LLM kecil yang diuji, jadi angkanya tidak setara dengan hasil Claude pada Wang dan Ormerod (2024).</li>
+      <li>Prompt memakai kerangka Lampiran B tanpa disetel ulang. Instruksinya berbahasa Indonesia, sedangkan datanya berbahasa Inggris.</li>
+      <li>Encoder E5 di-fine-tune sekali untuk semua pertanyaan, bukan per pertanyaan.</li>
+      <li>SciEntsBank sudah lama dipublikasikan, jadi LLM mungkin pernah melihatnya saat pralatih.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="demo" hidden>
+  <div class="blok">
+    <h1>Demo penilaian</h1>
+    <p>Pilih jawaban siswa dari data uji, lalu lihat contoh yang diambil dan label dari setiap konfigurasi. Hasil ini disimpan dari eksperimen. Untuk menilai jawaban baru, jalankan <b>app.py</b>.</p>
+    <p class="aksi"><label>Set uji <select id="fSet"><option value="">Semua</option><option>UA</option><option>UQ</option><option>UD</option></select></label>
+      <label>Hasil RAG <select id="fHasil"><option value="">Semua</option><option value="1">Benar</option><option value="0">Salah</option></select></label></p>
+    <p class="aksi"><button id="mundur" type="button" class="polos">Sebelumnya</button><button id="maju" type="button">Berikutnya</button><span id="jumlah" aria-live="polite"></span></p>
+    <div id="isiDemo"></div>
+  </div>
+</section>
+</main>
+
+<footer><p>Dina Al Fatihah Nur Fauziah, 251012000067. Dataset: <a href="https://huggingface.co/datasets/nkazi/SciEntsBank">SciEntsBank</a> (Dzikovska et al., 2013), CC BY 4.0.</p></footer>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
